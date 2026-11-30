@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Expense, TransactionType, Label } from '../types';
+import { formatIDR } from '../lib/format';
 
 interface ExpenseListProps {
     expenses: Expense[];
@@ -27,15 +28,8 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
         return new Map(labels.map(l => [l.id, l]));
     }, [labels]);
 
-    const formatCurrency = (amount: number, type: TransactionType) => {
-        const formatted = new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(amount);
-        return type === 'income' ? `+ ${formatted}` : `- ${formatted}`;
-    };
+    const formatCurrency = (amount: number, type: TransactionType) =>
+        `${type === 'income' ? '+' : '-'} ${formatIDR(amount)}`;
 
     const startEdit = (expense: Expense) => {
         setEditingId(expense.id);
@@ -103,12 +97,14 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                             <div className="edit-form">
                                 <div className="type-toggle">
                                     <button
+                                        type="button"
                                         className={`toggle-option ${editType === 'expense' ? 'active expense' : ''}`}
                                         onClick={() => setEditType('expense')}
                                     >
                                         Pengeluaran
                                     </button>
                                     <button
+                                        type="button"
                                         className={`toggle-option ${editType === 'income' ? 'active income' : ''}`}
                                         onClick={() => setEditType('income')}
                                     >
@@ -117,20 +113,21 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                                 </div>
                                 <div className="edit-row">
                                     <div className="edit-field">
-                                        <label>Jumlah</label>
+                                        <label htmlFor="edit-amount">Jumlah</label>
                                         <input
+                                            id="edit-amount"
                                             type="number"
                                             min="0"
                                             step="100"
                                             value={editAmount}
                                             onChange={(e) => setEditAmount(e.target.value)}
                                             onKeyDown={handleKeyDown}
-                                            autoFocus
                                         />
                                     </div>
                                     <div className="edit-field">
-                                        <label>Keterangan</label>
+                                        <label htmlFor="edit-desc">Keterangan</label>
                                         <input
+                                            id="edit-desc"
                                             type="text"
                                             value={editDescription}
                                             onChange={(e) => setEditDescription(e.target.value)}
@@ -140,8 +137,9 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                                 </div>
                                 <div className="edit-row">
                                     <div className="edit-field">
-                                        <label>Waktu</label>
+                                        <label htmlFor="edit-date">Waktu</label>
                                         <input
+                                            id="edit-date"
                                             type="datetime-local"
                                             value={editDate}
                                             onChange={(e) => setEditDate(e.target.value)}
@@ -149,7 +147,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                                         />
                                     </div>
                                     <div className="edit-field">
-                                        <label>Label</label>
+                                        <label htmlFor="edit-label">Label</label>
                                         <div className="label-select-wrapper">
                                             {editLabelId && labelMap.get(editLabelId) && (
                                                 <span className="label-dot" style={{ background: labelMap.get(editLabelId)!.color }} />
@@ -169,7 +167,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                                 </div>
                                 <div className="edit-row">
                                     <div className="edit-actions">
-                                        <button className="btn-save" onClick={saveEdit}>
+                                        <button type="button" className="btn-save" onClick={saveEdit}>
                                             ✓ Simpan
                                         </button>
                                         <button className="btn-cancel" onClick={cancelEdit}>
@@ -188,7 +186,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
                                             return (
                                                 <span
                                                     className="label-badge"
-                                                    style={{ background: lbl.color + '28', color: lbl.color, borderColor: lbl.color + '55' }}
+                                                    style={{ background: `${lbl.color}28`, color: lbl.color, borderColor: `${lbl.color}55` }}
                                                 >
                                                     <span className="label-dot" style={{ background: lbl.color }} />
                                                     {lbl.name}

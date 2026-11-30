@@ -12,6 +12,7 @@ import {
     isWithinInterval,
 } from 'date-fns';
 import type { Expense } from '../types';
+import { formatIDR as formatCurrency } from '../lib/format';
 
 interface SummaryCardsProps {
     expenses: Expense[];
@@ -66,14 +67,6 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({ expenses }) => {
             },
         ];
     }, [expenses]);
-
-    const formatCurrency = (amount: number) =>
-        new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(amount);
 
     return (
         <div className="summary-cards">
