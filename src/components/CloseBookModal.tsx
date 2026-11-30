@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { formatIDR as formatCurrency } from '../lib/format';
 
 interface CloseBookModalProps {
     isOpen: boolean;
@@ -28,18 +29,10 @@ export const CloseBookModal: React.FC<CloseBookModalProps> = ({
         }
     };
 
-    const formatCurrency = (amount: number) =>
-        new Intl.NumberFormat('id-ID', {
-            style: 'currency',
-            currency: 'IDR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(amount);
-
     return (
         <div className="modal-overlay">
             <div className="modal-content">
-                <button className="modal-close" onClick={onClose}>
+                <button type="button" className="modal-close" onClick={onClose}>
                     ✕
                 </button>
                 <h2 className="modal-title">📦 Tutup Buku</h2>
@@ -56,6 +49,7 @@ export const CloseBookModal: React.FC<CloseBookModalProps> = ({
 
                 <div className="modal-actions-vertical">
                     <button
+                        type="button"
                         className="btn-action primary"
                         onClick={() => handleAction(true)}
                         disabled={isProcessing}
@@ -65,6 +59,7 @@ export const CloseBookModal: React.FC<CloseBookModalProps> = ({
                     </button>
 
                     <button
+                        type="button"
                         className="btn-action secondary"
                         onClick={() => handleAction(false)}
                         disabled={isProcessing}

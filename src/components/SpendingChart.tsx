@@ -10,6 +10,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import type { Expense, ChartView, Label } from '../types';
+import { formatIDR } from '../lib/format';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, Filler, PointElement, LineElement, ArcElement);
 
@@ -160,7 +161,7 @@ export const SpendingChart: React.FC<SpendingChartProps> = ({ expenses, labels, 
                     label: (context: any) => {
                         const value = context.parsed.y;
                         if (value === null || value === undefined) return '';
-                        return `${context.dataset.label}: ` + new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+                        return `${context.dataset.label}: ` + formatIDR(value);
                     },
                 },
             },
@@ -213,7 +214,7 @@ export const SpendingChart: React.FC<SpendingChartProps> = ({ expenses, labels, 
                         const value = context.parsed;
                         const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
                         const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
-                        const formatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+                        const formatted = formatIDR(value);
                         return ` ${formatted} (${pct}%)`;
                     },
                 },
