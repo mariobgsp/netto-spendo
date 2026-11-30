@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import type { Expense, TransactionType, Label } from '../types';
 import { formatIDR } from '../lib/format';
+import { parseExpenseInput, toLocalInputValue } from '../lib/expense-input';
 
 interface ExpenseListProps {
     expenses: Expense[];
@@ -37,10 +38,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
         setEditAmount(expense.amount.toString());
         setEditDescription(expense.description);
         setEditLabelId(expense.label_id || '');
-        const d = new Date(expense.date);
-        const offset = d.getTimezoneOffset();
-        const local = new Date(d.getTime() - offset * 60000);
-        setEditDate(local.toISOString().slice(0, 16));
+        setEditDate(toLocalInputValue(new Date(expense.date)));
     };
 
     const cancelEdit = () => {
@@ -49,16 +47,10 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, labels, onEd
 
     const saveEdit = async () => {
         if (!editingId) return;
-        const parsedAmount = parseFloat(editAmount);
-        if (isNaN(parsedAmount) || parsedAmount <= 0 || !editDescription.trim()) return;
+        const parsed = parseExpenseInput({ amount: editAmount, description: editDescription, date: editDate, type: editType, labelId: editLabelId });
+        if (!parsed) return;
 
-        await onEdit(editingId, {
-            amount: parsedAmount,
-            description: editDescription.trim(),
-            date: new Date(editDate).toISOString(),
-            type: editType,
-            label_id: editLabelId || undefined,
-        });
+        await onEdit(editingId, parsed);
         setEditingId(null);
     };
 
