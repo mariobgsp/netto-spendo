@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import type { Expense, TransactionType, Label } from '../types';
+import { parseExpenseInput, toLocalInputValue } from '../lib/expense-input';
 
 interface ExpenseFormProps {
     onAdd: (expense: Omit<Expense, 'id'>) => void | Promise<void>;
@@ -12,35 +13,21 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ onAdd, labels }) => {
     const [amount, setAmount] = useState('');
     const [description, setDescription] = useState('');
     const [labelId, setLabelId] = useState('');
-    const [date, setDate] = useState(() => {
-        const now = new Date();
-        const offset = now.getTimezoneOffset();
-        const local = new Date(now.getTime() - offset * 60000);
-        return local.toISOString().slice(0, 16);
-    });
+    const [date, setDate] = useState(() => toLocalInputValue(new Date()));
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const parsedAmount = parseFloat(amount);
-        if (isNaN(parsedAmount) || parsedAmount <= 0 || !description.trim()) return;
+        const parsed = parseExpenseInput({ amount, description, date, type, labelId });
+        if (!parsed) return;
 
         setIsSubmitting(true);
-        await onAdd({
-            amount: parsedAmount,
-            description: description.trim(),
-            date: new Date(date).toISOString(),
-            type,
-            label_id: labelId || undefined,
-        });
+        await onAdd(parsed);
 
         setAmount('');
         setDescription('');
         setLabelId('');
-        const now = new Date();
-        const offset = now.getTimezoneOffset();
-        const local = new Date(now.getTime() - offset * 60000);
-        setDate(local.toISOString().slice(0, 16));
+        setDate(toLocalInputValue(new Date()));
 
         setTimeout(() => setIsSubmitting(false), 300);
     };
